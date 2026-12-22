@@ -511,7 +511,8 @@
             window.getAllHeroes = function() {
                 if (window.gameMode === 'solo') {
                     let heroes = originalGetAllHeroes();
-                    let main = heroes.find(h => h.id === window.currentHero?.clan);
+                    let main = heroes.find(h => window.currentHero &&
+                        h.name === window.currentHero.name && h.clan === window.currentHero.clan);
                     let comps = heroes.filter(h => h.isCompanion === true);
                     return main ? [main, ...comps] : comps;
                 }
@@ -525,7 +526,8 @@
                     const eliteBar = document.getElementById('top-elite-bar');
                     if (!eliteBar) return;
                     let heroes = window.getAllHeroes ? window.getAllHeroes() : [];
-                    heroes = heroes.filter(h => h.isCompanion || h.id === window.currentHero?.clan);
+                    heroes = heroes.filter(h => h.isCompanion || (window.currentHero &&
+                        h.name === window.currentHero.name && h.clan === window.currentHero.clan));
                     if (!heroes.length) {
                         eliteBar.innerHTML = '<div style="color:#aaa;">Няма герои</div>';
                         return;

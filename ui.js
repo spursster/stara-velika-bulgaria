@@ -133,7 +133,11 @@ window.updateTotalStatsUI = function() {
     if (armySpan) armySpan.innerText = totalArmy;
     if (powerSpan) powerSpan.innerText = totalPower;
     
-    const strongest = window.getStrongestHero();
+    // В соло режим профилът е героят на играча, не най-силният присъединен
+    // (иначе по-силен спътник измества главния герой от панела на следващия ход).
+    const strongest = (window.gameMode === 'solo' && window.currentHero)
+        ? window.currentHero
+        : window.getStrongestHero();
     if (strongest) {
         const profileBox = document.getElementById('active-character-profile');
         if (profileBox) {
@@ -148,7 +152,9 @@ window.updateTotalStatsUI = function() {
             } else {
                 portraitHtml = `<div style="font-size:48px; margin-bottom:5px;">${window.getClassIcon ? window.getClassIcon(strongest.currentClass) : '⚔️'}</div>`;
             }
-            const topHeroTitle = '<div style="font-weight:bold; font-size:1rem; color:#ffd700;">🏆 Топ герой</div>';
+            const topHeroTitle = (window.gameMode === 'solo')
+                ? '<div style="font-weight:bold; font-size:1rem; color:#ffd700;">👑 Твоят герой</div>'
+                : '<div style="font-weight:bold; font-size:1rem; color:#ffd700;">🏆 Топ герой</div>';
             const heroInfo = `
                 ${portraitHtml}
                 <div style="font-weight:bold;font-size:1.2rem;">${strongest.name || "Неизвестен"}</div>
@@ -418,6 +424,7 @@ function getAllHeroes() {
             if (heroData.isJoined === true && heroData.isAlive !== false) {
                 heroes.push({
                     id: key,
+                    clan: heroData.clan || null,
                     name: heroData.name || heroData.leaderName || key,
                     level: heroData.level || 1,
                     className: heroData.currentClass || "Воевода",
@@ -443,6 +450,7 @@ function getAllHeroes() {
     if (heroes.length === 0 && window.gameMode === 'solo' && window.currentHero && window.currentHero.isAlive !== false) {
         heroes.push({
             id: window.currentHero.clan || "hero",
+            clan: window.currentHero.clan || null,
             name: window.currentHero.name || "Воевода",
             level: window.currentHero.level || 1,
             className: window.currentHero.currentClass || "Багатур",
@@ -464,8 +472,11 @@ function getAllHeroes() {
         });
     }
     if (window.gameMode === 'solo') {
-        let mainId = window.currentHero ? (window.currentHero.clan || "hero") : null;
-        heroes = heroes.filter(h => h.id === mainId || h.isCompanion === true);
+        // Главният герой се разпознава по име и клан: id-то в списъка е
+        // ключът в worldData.clans (напр. "hero_Дуло_Ирхан"), не името на клана.
+        let main = window.currentHero || null;
+        heroes = heroes.filter(h => h.isCompanion === true ||
+            (main && h.name === main.name && h.clan === main.clan));
     }
     heroes.sort((a,b) => b.level - a.level);
     return heroes;
@@ -871,6 +882,11 @@ window.renderFavoriteHeroesBar = function() {
 // ==================== ОСНОВНО ОБНОВЯВАНЕ НА ЛЕВИЯ ПАНЕЛ ====================
 window.updateCharacterUI = function(hero) {
     if (!hero) return;
+    // В соло режим левият панел е само за героят на играча: XP и събития
+    // на спътници/чужди герои не трябва да го сменят там.
+    if (window.gameMode === 'solo' && window.currentHero && hero.name !== window.currentHero.name) {
+        hero = window.currentHero;
+    }
     if (window.initializeHeroRPGData) window.initializeHeroRPGData(hero);
     
     const profileBox = document.getElementById('active-character-profile');
