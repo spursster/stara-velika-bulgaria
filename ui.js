@@ -1815,7 +1815,8 @@ window.generateHeroPortrait = async function(hero) {
         classDesc = "medieval warrior in armor";
     }
     
-    const prompt = `historical fantasy portrait of ${hero.name}, ${classDesc}, detailed face, medieval style, epic lighting, no text, no watermark, high quality, 4k, cinematic`;
+    const appearanceDesc = hero.appearance ? `${hero.appearance}, ` : "";
+    const prompt = `historical fantasy portrait of ${hero.name}, ${appearanceDesc}${classDesc}, detailed face, medieval style, epic lighting, no text, no watermark, high quality, 4k, cinematic`;
     
     const models = [
         "stabilityai/stable-diffusion-2-1",

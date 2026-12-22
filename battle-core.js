@@ -546,8 +546,14 @@
     // ========== СЪБИРАНЕ НА ГЕРОИТЕ НА ИГРАЧА ==========
     function collectPlayerHeroes() {
         // ⭐ Ако има турнирен двубой, връщаме САМО този герой
+        // Правило: героят първо се наема, после се бие – ненает герой не влиза в битка.
         if (window._tournamentForcedHero) {
             const forced = window._tournamentForcedHero;
+            const forcedIsHired = forced.isJoined === true || (forced.clanObj && forced.clanObj.isJoined === true);
+            if (!forcedIsHired) {
+                console.warn(`⚠️ Турнирният герой ${forced.name} не е нает – битката продължава само с наети герои.`);
+                window._tournamentForcedHero = null;
+            } else {
             console.log(`🏟️ Battle-core: турнирен герой форсиран: ${forced.name} (${forced.id})`);
             if (!forced.inventory && forced.clanObj && forced.clanObj.inventory) {
                 forced.inventory = forced.clanObj.inventory;
@@ -560,6 +566,7 @@
             if (!forced.armySize) forced.armySize = 200;
             if (!forced.icon) forced.icon = "⚔️";
             return [forced];
+            }
         }
         
         let heroes = [];

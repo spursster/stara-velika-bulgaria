@@ -173,7 +173,7 @@
     // ================================================================
     
     if (playerHeroes.length === 0) {
-        if (window.showAdvisorMsg) window.showAdvisorMsg("Нямате живи герои за битка!");
+        if (window.showAdvisorMsg) window.showAdvisorMsg("Нямате наети живи герои за битка! Първо наемете герой от таверната (Военен съвет), после се бийте.");
         return;
     }
 

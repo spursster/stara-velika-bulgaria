@@ -257,3 +257,5 @@ if (typeof window.endGroupBattle === 'function') {
 } else {
     console.warn("⚠️ endGroupBattle не е дефинирана – куестовете няма да се ъпдейтват след битка.");
 }
+
+})();

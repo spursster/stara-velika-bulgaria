@@ -334,7 +334,7 @@ window.openTavernUI = function() {
     
     // Раздел за женски владетелки
     if (window.femaleWorldRulers && window.femaleWorldRulers.length > 0) {
-        htmlContent += `<hr style="margin:20px 0; border-color:#d4af37;"><h3 style="color:#ffd700; text-align:center;">👑 Чуждоземни владетелки</h3>`;
+        htmlContent += `<hr style="margin:20px 0; border-color:#d4af37;"><h3 style="color:#ffd700; text-align:center;">👑 Владетелки и специални герои</h3>`;
         for (let ruler of window.femaleWorldRulers) {
             let alreadyHired = false;
             for (let key in window.worldData.clans) {
@@ -356,6 +356,7 @@ window.openTavernUI = function() {
                     <div style="font-size:10px; color:#ccc; margin-bottom:10px;">
                        ⚔️ Бойна мощ: <strong>${ruler.power}</strong><br>
                        🎭 Клас: <strong>${ruler.class}</strong>
+                       ${ruler.desc ? `<br><span style="color:#aaa;">${ruler.desc}</span>` : ``}
                     </div>
                 </div>
                 <button onclick="window.hireFemaleRuler('${ruler.name.replace(/'/g, "\\'")}', ${ruler.cost}, ${ruler.power}, '${ruler.class}', '${ruler.flag}', '${ruler.country}')" style="width:100%; background:#d4af37; color:#000; border:none; padding:6px; font-weight:bold; cursor:pointer; border-radius:4px; font-size:10px;">
@@ -448,6 +449,9 @@ window.hireFemaleRuler = function(name, cost, power, className, flag, country) {
     }
     payingHero.gold -= cost;
 
+    // Допълнителни данни от списъка (описание, външност, икона), ако ги има – напр. за Анита
+    const rulerEntry = (window.femaleWorldRulers || []).find(r => r.name === name) || {};
+
     const newHeroId = `ruler_${name.replace(/\s/g, '_')}_${Date.now()}`;
     const newHero = {
         name: `${flag} ${name}`,
@@ -463,7 +467,9 @@ window.hireFemaleRuler = function(name, cost, power, className, flag, country) {
         currentArmy: 200,
         currentClass: className,
         className: className,
-        classIcon: window.getClassIcon ? window.getClassIcon(className) : "👸",
+        classIcon: rulerEntry.icon || (window.getClassIcon ? window.getClassIcon(className) : "👸"),
+        desc: rulerEntry.desc || "",
+        appearance: rulerEntry.appearance || "",
         age: 30 + Math.floor(Math.random() * 30),
         isAuto: true,
         skillPoints: 0,
@@ -510,6 +516,10 @@ window.buyHeroFromDatabase = window.hireClanHero;
 
 // ==================== 50 ЖЕНСКИ ИСТОРИЧЕСКИ ВЛАДЕТЕЛКИ ====================
 window.femaleWorldRulers = [
+    // 😈 Анита (Anita) – специален герой на epicbulgaria. Наема се от таверната като всички останали.
+    { name: "Анита", country: "България", flag: "🇧🇬", power: 150, class: "Метъл воин", cost: 1250, icon: "😈",
+      desc: "Anita – дет и блек метъл дух. Черна коса с червени и зелени кичури, едно зелено и едно синьо око, къса пола и дълги черни ботуши.",
+      appearance: "young woman, straight shoulder-length black hair with vivid red and green streaks, heterochromia one green eye and one blue eye, Cleopatra winged eyeliner, death metal band t-shirt, very short black skirt, long black metal boots, tall slim athletic figure" },
     { name: "Хатшепсут", country: "Египет", flag: "🇪🇬", power: 155, class: "Фараон", cost: 1250 },
     { name: "Томирис", country: "Саки", flag: "🇰🇿", power: 145, class: "Воителка", cost: 1100 },
     { name: "Артемизия I", country: "Кария", flag: "🇹🇷", power: 130, class: "Адмирал", cost: 1000 },
