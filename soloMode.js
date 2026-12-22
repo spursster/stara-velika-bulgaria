@@ -506,6 +506,10 @@
 
     // ==================== ФИЛТРИРАНЕ НА СПИСЪЦИТЕ С ГЕРОИ ====================
     function patchHeroLists() {
+        // initSoloMode се вика при всеки старт/зареждане; пачът се слага веднъж,
+        // иначе обвивките се наслагват една върху друга.
+        if (window._soloHeroListsPatched) return;
+        window._soloHeroListsPatched = true;
         if (typeof window.getAllHeroes === 'function') {
             const originalGetAllHeroes = window.getAllHeroes;
             window.getAllHeroes = function() {

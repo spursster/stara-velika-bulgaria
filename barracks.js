@@ -36,7 +36,11 @@ function loadFavoriteHeroes() {
                     let hero = window.worldData.clans[key];
                     if (hero.isJoined === true) {
                         const isFav = favorites.includes(hero.name || hero.leaderName || key);
-                        hero.isFavorite = isFav;
+                        // В соло режим героят на играча винаги е любим, за да
+                        // не изчезне от лентата заради стар списък с любими.
+                        const isSoloMain = window.gameMode === 'solo' && window.currentHero &&
+                            hero.name === window.currentHero.name && hero.clan === window.currentHero.clan;
+                        hero.isFavorite = isSoloMain ? true : isFav;
                     }
                 }
             }

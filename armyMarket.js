@@ -63,6 +63,8 @@
     // 3. ПОМОЩНИ ФУНКЦИИ (не зависят от window.currentHero)
     // ----------------------------------------------------------------------
     function getSelectedHero() {
+        // В соло режим пазарът работи с героят на играча, не с първия любим.
+        if (window.gameMode === 'solo' && window.currentHero) return window.currentHero;
         if (currentSelectedHeroId && window.worldData.clans[currentSelectedHeroId]) {
             return window.worldData.clans[currentSelectedHeroId];
         }

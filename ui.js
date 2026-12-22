@@ -24,6 +24,10 @@ window.setSelectedHero = function(hero) {
 
 // ==================== ОБНОВЯВАНЕ НА ВРЕМЕТО ====================
 window.getStrongestHero = function() {
+    // В соло режим „главният герой“ за всички модули е героят на играча.
+    // Иначе по-силен спътник измества главния герой от панела, събитията,
+    // съперничеството и куестовете, все едно играта го е сменила.
+    if (window.gameMode === 'solo' && window.currentHero) return window.currentHero;
     let strongest = null;
     let maxPower = -1;
     if (window.worldData && window.worldData.clans) {

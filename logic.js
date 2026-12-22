@@ -71,6 +71,7 @@
             
             if (window.gameMode === 'solo' && data.currentHero) {
                 window.currentHero = data.currentHero;
+                rebindSoloHeroes();
             } else if (window.currentHero) {
                 delete window.currentHero;
             }
@@ -104,6 +105,45 @@
             return false;
         }
     };
+
+    // След зареждане currentHero и спътниците са отделни копия от записите
+    // в worldData.clans (JSON). Свързваме ги обратно към същите обекти,
+    // иначе лентата чете едно копие, а горната лента и модулите – друго,
+    // и героят изглежда сменен/различен след ход.
+    function rebindSoloHeroes() {
+        if (window.gameMode !== 'solo' || !window.worldData || !window.worldData.clans) return;
+        function findInClans(hero) {
+            if (!hero) return null;
+            for (let key in window.worldData.clans) {
+                let h = window.worldData.clans[key];
+                if (h && h.name === hero.name && h.clan === hero.clan) return h;
+            }
+            return null;
+        }
+        if (window.currentHero) {
+            let main = findInClans(window.currentHero);
+            if (!main) {
+                main = window.currentHero;
+                window.worldData.clans['hero_' + main.clan + '_' + String(main.name).replace(/\s/g, '_')] = main;
+            }
+            main.isJoined = true;
+            main.isFavorite = true;
+            main.isAlive = main.isAlive !== false;
+            window.currentHero = main;
+        }
+        if (Array.isArray(window.companions)) {
+            window.companions = window.companions.map(comp => {
+                let inClans = findInClans(comp);
+                if (inClans) {
+                    inClans.isJoined = true;
+                    inClans.isCompanion = true;
+                    return inClans;
+                }
+                return comp;
+            });
+        }
+    }
+    window.rebindSoloHeroes = rebindSoloHeroes;
 
     window.GameSave.startAutoSave = function() {
         setInterval(() => {
@@ -483,6 +523,7 @@ function initializeAllHeroesFromDatabase() {
 
             if (window.gameMode === 'solo' && parsed.currentHero) {
                 window.currentHero = parsed.currentHero;
+                rebindSoloHeroes();
             } else {
                 if (window.currentHero) delete window.currentHero;
             }
@@ -795,7 +836,7 @@ function initializeAllHeroesFromDatabase() {
             if (data.activeQuests) window.activeQuests = data.activeQuests;
             if (data.completedQuests) window.completedQuests = data.completedQuests;
             if (data.playerRegions) window.playerRegions = data.playerRegions;
-            if (window.gameMode === 'solo' && data.currentHero) window.currentHero = data.currentHero;
+            if (window.gameMode === 'solo' && data.currentHero) { window.currentHero = data.currentHero; rebindSoloHeroes(); }
             
             if (typeof window.updateStrongestHeroUI === 'function') window.updateStrongestHeroUI();
             if (typeof window.renderFavoriteHeroesBar === 'function') window.renderFavoriteHeroesBar();
