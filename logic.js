@@ -434,6 +434,12 @@ function initializeAllHeroesFromDatabase() {
         if (typeof window.updateStrongestHeroUI === 'function') window.updateStrongestHeroUI();
         if (window.renderTop6HeroesUI) window.renderTop6HeroesUI();
         if (typeof window.renderSingleBar === 'function') window.renderSingleBar();
+        // Лентата с любими герои и името горе трябва да покажат новия герой
+        // веднага, иначе остава героят от автоматично стартиралата игра
+        // и изглежда, че героят се сменя на втория ход.
+        if (typeof window.renderFavoriteHeroesBar === 'function') window.renderFavoriteHeroesBar();
+        if (typeof window.updateHeroNameInTopBar === 'function') window.updateHeroNameInTopBar();
+        if (typeof window.updateAllUI === 'function') window.updateAllUI();
         if (window.updateTimeUI) window.updateTimeUI();
         if (window.updatePortalContainerUI) window.updatePortalContainerUI();
 
@@ -533,6 +539,9 @@ function initializeAllHeroesFromDatabase() {
             if (typeof window.updateStrongestHeroUI === 'function') window.updateStrongestHeroUI();
             if (window.renderTop6HeroesUI) window.renderTop6HeroesUI();
             if (typeof window.renderSingleBar === 'function') window.renderSingleBar();
+            if (typeof window.renderFavoriteHeroesBar === 'function') window.renderFavoriteHeroesBar();
+            if (typeof window.updateHeroNameInTopBar === 'function') window.updateHeroNameInTopBar();
+            if (typeof window.updateAllUI === 'function') window.updateAllUI();
             if (window.updatePortalContainerUI) window.updatePortalContainerUI();
             if (window.updateTimeUI) window.updateTimeUI();
 

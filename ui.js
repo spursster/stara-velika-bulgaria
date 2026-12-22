@@ -478,7 +478,15 @@ function getAllHeroes() {
         heroes = heroes.filter(h => h.isCompanion === true ||
             (main && h.name === main.name && h.clan === main.clan));
     }
-    heroes.sort((a,b) => b.level - a.level);
+    heroes.sort((a,b) => {
+        // В соло режим главният герой е винаги първи в списъка.
+        if (window.gameMode === 'solo' && window.currentHero) {
+            let aMain = (a.name === window.currentHero.name && a.clan === window.currentHero.clan) ? 1 : 0;
+            let bMain = (b.name === window.currentHero.name && b.clan === window.currentHero.clan) ? 1 : 0;
+            if (aMain !== bMain) return bMain - aMain;
+        }
+        return b.level - a.level;
+    });
     return heroes;
 }
 
@@ -758,7 +766,16 @@ window.renderFavoriteHeroesBar = function() {
             }
         }
     }
-    favoriteHeroesList.sort(function(a, b) { return (b.level || 1) - (a.level || 1); });
+    favoriteHeroesList.sort(function(a, b) {
+        // В соло режим героят на играча е винаги първи в лентата, за да не
+        // изглежда, че играта го е сменила, когато спътник вдигне ниво.
+        if (window.gameMode === 'solo' && window.currentHero) {
+            var aMain = (a.name === window.currentHero.name && a.clan === window.currentHero.clan) ? 1 : 0;
+            var bMain = (b.name === window.currentHero.name && b.clan === window.currentHero.clan) ? 1 : 0;
+            if (aMain !== bMain) return bMain - aMain;
+        }
+        return (b.level || 1) - (a.level || 1);
+    });
     var top5 = favoriteHeroesList.slice(0, 5);
     var strongestHero = window.getStrongestHero ? window.getStrongestHero() : null;
 

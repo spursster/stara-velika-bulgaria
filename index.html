@@ -294,6 +294,7 @@
                     container.appendChild(span);
                 } else existing.innerHTML = `👑 ${heroName}`;
             }
+            window.updateHeroNameInTopBar = updateHeroNameInTopBar;
             setInterval(updateHeroNameInTopBar, 1000);
             updateHeroNameInTopBar();
 
